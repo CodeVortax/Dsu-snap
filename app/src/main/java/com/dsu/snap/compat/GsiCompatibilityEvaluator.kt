@@ -101,7 +101,9 @@ class GsiCompatibilityEvaluator {
         } else if (device.dsuInstalled) {
             findings += warning(CompatibilityCode.DEVICE_DSU_INSTALLED)
         }
-        if (device.bootloaderLocked == true) {
+        if (device.bootloaderSpoofed) {
+            findings += info(CompatibilityCode.DEVICE_BOOTLOADER_SPOOFED)
+        } else if (device.bootloaderLocked == true) {
             findings += warning(CompatibilityCode.DEVICE_BOOTLOADER_LOCKED)
         }
     }
@@ -178,6 +180,11 @@ class GsiCompatibilityEvaluator {
                     facts.zipImages.joinToString(", "),
                 )
             }
+        }
+        when (facts.hasAvbFooter) {
+            true -> findings += pass(CompatibilityCode.IMAGE_AVB_PRESENT)
+            false -> findings += info(CompatibilityCode.IMAGE_AVB_MISSING)
+            null -> Unit
         }
     }
 

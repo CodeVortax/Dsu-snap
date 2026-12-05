@@ -146,6 +146,39 @@ class GsiImageAnalyzerTest {
         assertEquals("arm64-v8a", scanner.props["ro.product.cpu.abi"])
     }
 
+    @Test
+    fun detectsAvbFooterWhenPresentAndAbsentOnRawImage() {
+        val withoutAvb = ByteArray(16 * 1024).apply {
+            this[1024] = 0xE2.toByte()
+            this[1025] = 0xE1.toByte()
+            this[1026] = 0xF5.toByte()
+            this[1027] = 0xE0.toByte()
+        }
+        assertEquals(false, analyzer.analyze(memoryInput(withoutAvb, "no_avb.img")).hasAvbFooter)
+
+        val withAvb = ByteArray(16 * 1024).apply {
+            this[1024] = 0xE2.toByte()
+            this[1025] = 0xE1.toByte()
+            this[1026] = 0xF5.toByte()
+            this[1027] = 0xE0.toByte()
+            val vbmetaOffset = 12 * 1024
+            "AVB0".toByteArray(Charsets.US_ASCII).copyInto(this, vbmetaOffset)
+            val footerOffset = size - 64
+            "AVBf".toByteArray(Charsets.US_ASCII).copyInto(this, footerOffset)
+            // vbmeta_offset (BE64) at footerOffset + 20
+            val offsetLong = vbmetaOffset.toLong()
+            for (i in 0 until 8) {
+                this[footerOffset + 20 + i] = ((offsetLong ushr (56 - i * 8)) and 0xFF).toByte()
+            }
+            // vbmeta_size (BE64) = 256 at footerOffset + 28
+            val sizeLong = 256L
+            for (i in 0 until 8) {
+                this[footerOffset + 28 + i] = ((sizeLong ushr (56 - i * 8)) and 0xFF).toByte()
+            }
+        }
+        assertEquals(true, analyzer.analyze(memoryInput(withAvb, "with_avb.img")).hasAvbFooter)
+    }
+
     private fun memoryInput(bytes: ByteArray, name: String): GsiImageInput {
         val seekable = object : SeekableSource {
             override val size: Long = bytes.size.toLong()

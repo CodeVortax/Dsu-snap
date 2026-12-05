@@ -176,6 +176,37 @@ class GsiCompatibilityEvaluatorTest {
         assertTrue(report.warnings.any { it.code == CompatibilityCode.IMAGE_SCAN_INCOMPLETE })
     }
 
+    @Test
+    fun spoofedBootloaderWithRootEmitsInfoInsteadOfLockedWarning() {
+        val report = GsiCompatibilityEvaluator().evaluate(
+            facts(),
+            device.copy(bootloaderLocked = false, bootloaderSpoofed = true),
+            2L * 1024L * 1024L * 1024L,
+        )
+        assertEquals(CompatibilityLevel.COMPATIBLE, report.level)
+        assertTrue(report.warnings.none { it.code == CompatibilityCode.DEVICE_BOOTLOADER_LOCKED })
+        assertTrue(report.findings.any { it.code == CompatibilityCode.DEVICE_BOOTLOADER_SPOOFED })
+    }
+
+    @Test
+    fun avbFooterStatusProducesPassOrInfoFinding() {
+        val present = GsiCompatibilityEvaluator().evaluate(
+            facts().copy(hasAvbFooter = true),
+            device,
+            2L * 1024L * 1024L * 1024L,
+        )
+        assertTrue(present.passed.any { it.code == CompatibilityCode.IMAGE_AVB_PRESENT })
+
+        val missing = GsiCompatibilityEvaluator().evaluate(
+            facts().copy(hasAvbFooter = false),
+            device,
+            2L * 1024L * 1024L * 1024L,
+        )
+        assertTrue(missing.blockers.isEmpty())
+        assertTrue(missing.warnings.isEmpty())
+        assertTrue(missing.findings.any { it.code == CompatibilityCode.IMAGE_AVB_MISSING })
+    }
+
     private fun zipFacts(entryName: String): GsiFacts {
         val system = ByteArray(4096).apply {
             this[1080] = 0x53

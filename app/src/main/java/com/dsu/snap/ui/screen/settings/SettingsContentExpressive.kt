@@ -620,27 +620,15 @@ internal fun SeedColorSelectorExpressiveMenu(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                SeedColorPreset.entries.chunked(2).forEach { rowPresets ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        rowPresets.forEach { preset ->
-                            SeedColorSwatchRow(
-                                preset = preset,
-                                selected = selectedPreset == preset,
-                                modifier = Modifier.weight(1f),
-                                onClick = {
-                                    onSelectPreset(preset)
-                                    onDismiss()
-                                },
-                            )
-                        }
-                        // Keep the last odd entry the same width as paired rows.
-                        if (rowPresets.size == 1) {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
+                SeedColorPreset.entries.forEach { preset ->
+                    SeedColorSwatchRow(
+                        preset = preset,
+                        selected = selectedPreset == preset,
+                        onClick = {
+                            onSelectPreset(preset)
+                            onDismiss()
+                        },
+                    )
                 }
             }
         },
@@ -674,16 +662,18 @@ private fun SeedColorSwatchRow(
     )
     Row(
         modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
             .background(color = containerColor, shape = RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 10.dp),
+            .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // Four derived tones, so the swatch shows what the palette actually looks like.
         Box(
             modifier = Modifier
-                .size(28.dp)
+                .size(32.dp)
                 .clip(CircleShape),
         ) {
             Row(modifier = Modifier.fillMaxSize()) {
@@ -699,13 +689,12 @@ private fun SeedColorSwatchRow(
         }
         Text(
             text = seedColorPresetLabel(preset),
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.titleMedium,
             color = if (selected) {
                 MaterialTheme.colorScheme.onSecondaryContainer
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
-            maxLines = 1,
             modifier = Modifier.weight(1f),
         )
         RadioButton(selected = selected, onClick = onClick)

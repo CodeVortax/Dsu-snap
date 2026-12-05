@@ -414,6 +414,8 @@
     <string name="compat_issue_device_dsu_installed_detail">已存在一个已安装的 DSU。继续操作将在安装新镜像前放弃它并删除其数据。</string>
     <string name="compat_issue_device_bootloader_locked_title">Bootloader 似乎已锁定</string>
     <string name="compat_issue_device_bootloader_locked_detail">在已锁定的 Bootloader 上，DSU 仅接受由 Google 或 OEM 签名的镜像。自定义 GSI 可能无法启动。</string>
+    <string name="compat_issue_device_bootloader_spoofed_title">Bootloader 状态已被伪装（已获取 Root）</string>
+    <string name="compat_issue_device_bootloader_spoofed_detail">系统属性显示 Bootloader 已锁定，但当前 Root 权限可用（可能由隐藏 Root 或 Play Integrity 模块伪装）。</string>
     <string name="compat_issue_device_cross_version_supported_title">支持完整的 VNDK 跨版本</string>
     <string name="compat_issue_device_cross_version_supported_detail">设备为 vendor 命名空间报告 namespace.default.isolated=true，因此可以启动不同 Android 版本的 GSI。</string>
     <string name="compat_issue_device_cross_version_unsupported_title">仅支持同版本 GSI</string>
@@ -587,5 +589,9 @@
     <string name="role_original_fork_author">原始分支作者</string>
     <string name="role_dsu_sideloader_author">DSU-Sideloader-Plus 作者</string>
     <string name="icon_desc">图标</string>
+    <string name="compat_issue_image_avb_present_title">检测到 AVB 页脚</string>
+    <string name="compat_issue_image_avb_present_detail">镜像末尾包含用于自身 dm-verity 校验的 AVB 页脚与 vbmeta 元数据。</string>
+    <string name="compat_issue_image_avb_missing_title">未检测到 AVB 页脚</string>
+    <string name="compat_issue_image_avb_missing_detail">大多数已解锁设备无需 AVB 页脚即可启动，但部分严格执行 AVB 校验的设备可能需要添加 AVB 哈希树页脚才能挂载 /system。</string>
 
 </resources>

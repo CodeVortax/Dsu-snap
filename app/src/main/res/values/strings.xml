@@ -425,6 +425,8 @@
     <string name="compat_issue_device_dsu_installed_detail">An installed DSU is present. Continuing discards it and deletes its data before the new image is installed.</string>
     <string name="compat_issue_device_bootloader_locked_title">Bootloader appears locked</string>
     <string name="compat_issue_device_bootloader_locked_detail">On a locked bootloader, DSU only accepts images signed by Google or the OEM. A custom GSI may fail to boot.</string>
+    <string name="compat_issue_device_bootloader_spoofed_title">Bootloader state spoofed (root active)</string>
+    <string name="compat_issue_device_bootloader_spoofed_detail">System properties report a locked bootloader, but root access is active (likely spoofed by a root-hiding or Play Integrity module).</string>
     <string name="compat_issue_device_cross_version_supported_title">Full VNDK cross-version support</string>
     <string name="compat_issue_device_cross_version_supported_detail">The device reports namespace.default.isolated=true for the vendor namespace, so it can boot GSIs with a different Android version.</string>
     <string name="compat_issue_device_cross_version_unsupported_title">Same-version GSIs only</string>
@@ -617,4 +619,8 @@
     <string name="compat_finding_counts">Blocking issues %1$d · Warnings %2$d</string>
     <string name="compat_issue_dynamic_unknown_title">Dynamic partition support unverified</string>
     <string name="compat_issue_dynamic_unknown_detail">The device did not report whether it supports dynamic partitions.</string>
+    <string name="compat_issue_image_avb_present_title">AVB footer detected</string>
+    <string name="compat_issue_image_avb_present_detail">The image contains an AVB footer and vbmeta metadata for self-contained dm-verity verification.</string>
+    <string name="compat_issue_image_avb_missing_title">No AVB footer detected</string>
+    <string name="compat_issue_image_avb_missing_detail">Most unlocked devices can boot without an AVB footer, but strict AVB devices may fail to mount /system unless an AVB hashtree footer is added.</string>
 </resources>

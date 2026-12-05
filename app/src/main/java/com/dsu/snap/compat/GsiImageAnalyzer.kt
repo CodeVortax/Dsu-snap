@@ -116,9 +116,13 @@ class GsiImageAnalyzer {
             }
         }
 
+        val avbSource = sparseView ?: input.seekableSource
+        val hasAvbFooter = avbSource?.let { detectAvbFooter(it) }
+
         val detected = baseFacts(factsHeader, ImageContainer.RAW, input)
         val base = detected.copy(
             sparse = sparseContainer,
+            hasAvbFooter = hasAvbFooter,
             rawSizeBytes = sparseView?.size
                 ?: detected.rawSizeBytes.takeIf { it > 0L }
                 ?: input.storedSize.takeIf { !sparseContainer && it > 0L }
@@ -126,7 +130,7 @@ class GsiImageAnalyzer {
         )
         if (base.hasGpt || base.hasSuper || base.hasBootMagic) return base
 
-        val ext4Source = sparseView ?: input.seekableSource
+        val ext4Source = avbSource
         if (base.fileSystem == ImageFileSystem.EXT4 && ext4Source != null) {
             val ext4 = Ext4Image(ext4Source)
             val info = runCatching { ext4.open() }.getOrNull()
@@ -136,6 +140,7 @@ class GsiImageAnalyzer {
                     return base.copy(
                         fileSystem = ImageFileSystem.EXT4,
                         rawSizeBytes = info.rawSize,
+                        hasAvbFooter = hasAvbFooter,
                         props = props,
                         propsSource = "ext4",
                     )
@@ -153,7 +158,7 @@ class GsiImageAnalyzer {
             isCancelled = isCancelled,
             budget = budget,
             onProgress = onProgress,
-        )
+        ).copy(hasAvbFooter = hasAvbFooter)
     }
 
     private fun analyzeLogicalStream(
@@ -398,6 +403,24 @@ class GsiImageAnalyzer {
             (header.size >= 4100 && le32(header, 4096) == SUPER_MAGIC)
     }
 
+    private fun detectAvbFooter(source: SeekableSource): Boolean {
+        val totalSize = source.size
+        if (totalSize < AVB_FOOTER_SIZE) return false
+        val footer = runCatching {
+            source.readExactly(totalSize - AVB_FOOTER_SIZE, AVB_FOOTER_SIZE)
+        }.getOrNull() ?: return false
+        if (footer.size < AVB_FOOTER_SIZE || ascii(footer, 0, 4) != AVB_FOOTER_MAGIC) return false
+        val vbmetaOffset = be64(footer, 20)
+        val vbmetaSize = be64(footer, 28)
+        if (vbmetaOffset < 0L || vbmetaSize < 4L || vbmetaOffset > totalSize - AVB_FOOTER_SIZE - 4L) {
+            return false
+        }
+        val vbmetaHeader = runCatching {
+            source.readExactly(vbmetaOffset, 4)
+        }.getOrNull() ?: return false
+        return vbmetaHeader.size == 4 && ascii(vbmetaHeader, 0, 4) == AVB_VBMETA_MAGIC
+    }
+
     private fun ascii(bytes: ByteArray, offset: Int, length: Int): String {
         if (offset < 0 || length <= 0 || offset + length > bytes.size) return ""
         return String(bytes, offset, length, Charsets.US_ASCII)
@@ -607,6 +630,18 @@ class GsiImageAnalyzer {
         private const val EROFS_MAGIC = 0xE0F5E1E2.toInt()
         private const val F2FS_MAGIC = 0xF2F52010.toInt()
         private const val SUPER_MAGIC = 0x616C4467
+        private const val AVB_FOOTER_SIZE = 64
+        private const val AVB_FOOTER_MAGIC = "AVBf"
+        private const val AVB_VBMETA_MAGIC = "AVB0"
+
+        internal fun be64(bytes: ByteArray, offset: Int): Long {
+            if (offset < 0 || offset + 8 > bytes.size) return -1L
+            var value = 0L
+            for (index in 0 until 8) {
+                value = (value shl 8) or (bytes[offset + index].toLong() and 0xFFL)
+            }
+            return value
+        }
 
         internal fun le16(bytes: ByteArray, offset: Int): Int {
             if (offset < 0 || offset + 2 > bytes.size) return 0

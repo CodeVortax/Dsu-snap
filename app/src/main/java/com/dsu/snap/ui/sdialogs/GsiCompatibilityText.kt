@@ -55,6 +55,11 @@ fun compatibilityText(code: CompatibilityCode): CompatibilityText {
             R.string.compat_issue_device_bootloader_locked_detail,
         )
 
+        CompatibilityCode.DEVICE_BOOTLOADER_SPOOFED -> CompatibilityText(
+            R.string.compat_issue_device_bootloader_spoofed_title,
+            R.string.compat_issue_device_bootloader_spoofed_detail,
+        )
+
         CompatibilityCode.DEVICE_CROSS_VERSION_SUPPORTED -> CompatibilityText(
             R.string.compat_issue_device_cross_version_supported_title,
             R.string.compat_issue_device_cross_version_supported_detail,
@@ -208,6 +213,16 @@ fun compatibilityText(code: CompatibilityCode): CompatibilityText {
         CompatibilityCode.IMAGE_SCAN_INCOMPLETE -> CompatibilityText(
             R.string.compat_issue_scan_incomplete_title,
             R.string.compat_issue_scan_incomplete_detail,
+        )
+
+        CompatibilityCode.IMAGE_AVB_PRESENT -> CompatibilityText(
+            R.string.compat_issue_image_avb_present_title,
+            R.string.compat_issue_image_avb_present_detail,
+        )
+
+        CompatibilityCode.IMAGE_AVB_MISSING -> CompatibilityText(
+            R.string.compat_issue_image_avb_missing_title,
+            R.string.compat_issue_image_avb_missing_detail,
         )
 
         CompatibilityCode.IMAGE_READ_ERROR -> CompatibilityText(
