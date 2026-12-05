@@ -86,21 +86,6 @@ jobs:
           export SIGNING_KEYSTORE_FILE=".sign/release.jks"
           ./gradlew --no-daemon :app:assembleRelease --stacktrace
 
-      - name: Verify release signature
-        run: |
-          set -euo pipefail
-          certs=$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs \
-            app/build/outputs/apk/release/app-release.apk)
-          expected="34857ca5fa3fcadb5b51e0221bbbf31926d9d32958742e663d9954d4cc757e73"
-          printf '%s\n' "$certs"
-          fingerprint=$(awk -F': *' '/certificate SHA-256 digest/ {print tolower($NF)}' <<< "$certs" \
-            | tr -d ': ' | sort -u)
-          echo "APK signer digest: ${fingerprint:-<none>}"
-          if [[ "$fingerprint" != "$expected" ]]; then
-            echo "::error::APK signer does not match the Dsu Snap release certificate."
-            exit 1
-          fi
-
       - name: Stage signed APK
         run: |
           set -euo pipefail

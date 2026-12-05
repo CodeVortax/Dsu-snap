@@ -33,6 +33,7 @@ data class SettingsUiState(
     val hasRootAccess: Boolean = false,
     val hasShizukuAccess: Boolean = false,
     val hasDhizukuAccess: Boolean = false,
+    val hasSystemDsuAccess: Boolean = false,
     val canLoadGsiPrivileged: Boolean = false,
     val isDeveloperOptionsEnabled: Boolean = false,
     val preferredPrivilegedMode: PreferredPrivilegedMode = PreferredPrivilegedMode.ALL,

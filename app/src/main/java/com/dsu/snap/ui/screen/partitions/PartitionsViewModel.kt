@@ -88,7 +88,7 @@ class PartitionsViewModel @Inject constructor(
         refreshJob = viewModelScope.launch(Dispatchers.IO) {
             PrivilegedProvider.run(
                 onFail = {
-                    _uiState.update { it.copy(panel = PartitionsPanelState.Loading) }
+                    _uiState.update { it.copy(panel = PartitionsPanelState.Error(R.string.partitions_service_unavailable)) }
                 },
             ) {
                 val prefixes = getImagePrefixes()
@@ -178,7 +178,7 @@ class PartitionsViewModel @Inject constructor(
             _uiState.update { it.copy(sheet = PartitionsSheetState.NONE, panel = PartitionsPanelState.Error(R.string.partitions_duplicate)) }
             return
         }
-        _uiState.update { it.copy(sheet = PartitionsSheetState.NONE) }
+        _uiState.update { it.copy(sheet = PartitionsSheetState.NONE, pendingAdd = null) }
         startTransfer(
             kind = PartitionTransferKind.ADD,
             imageName = sanitized,
@@ -216,7 +216,7 @@ class PartitionsViewModel @Inject constructor(
 
     fun confirmDeleteImage() {
         val entry = _uiState.value.pendingDelete ?: return
-        _uiState.update { it.copy(sheet = PartitionsSheetState.NONE) }
+        _uiState.update { it.copy(sheet = PartitionsSheetState.NONE, pendingDelete = null) }
         viewModelScope.launch(Dispatchers.IO) {
             PrivilegedProvider.run(
                 onFail = {
@@ -247,7 +247,14 @@ class PartitionsViewModel @Inject constructor(
     }
 
     fun dismissSheet() {
-        _uiState.update { it.copy(sheet = PartitionsSheetState.NONE, pendingDelete = null, pendingAdd = null) }
+        _uiState.update {
+            it.copy(
+                sheet = PartitionsSheetState.NONE,
+                pendingDelete = null,
+                pendingAdd = null,
+                pendingReplace = null,
+            )
+        }
     }
 
     private fun startExport(entry: DsuImageEntry, fd: ParcelFileDescriptor) {

@@ -50,14 +50,12 @@ class SettingsViewModel @Inject constructor(
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
     fun reloadPreferences() {
-        uiState.value.preferences.forEach { entry ->
-            viewModelScope.launch {
-                val isEnabled = readBoolPref(entry.key)
-                togglePreference(entry.key, isEnabled)
-            }
-        }
-
+        val prefKeys = uiState.value.preferences.keys.toList()
         viewModelScope.launch {
+            val loadedPrefs = hashMapOf<String, Boolean>()
+            prefKeys.forEach { key ->
+                loadedPrefs[key] = readBoolPref(key)
+            }
             val preferredMode = PreferredPrivilegedMode.fromPreference(readStringPref(AppPrefs.OPERATION_MODE_OVERRIDE))
             val appFontPreset = AppFontPreset.fromPreference(readStringPref(AppPrefs.APP_FONT_PRESET))
             val themeMode = ThemeMode.fromPreference(readStringPref(AppPrefs.THEME_MODE))
@@ -70,13 +68,16 @@ class SettingsViewModel @Inject constructor(
             val hasDhizuku = OperationModeUtils.isDhizukuPermissionGranted(application)
             val hasSystemDsu = OperationModeUtils.isDsuPermissionGranted(application)
             val canLoadGsiPrivileged = hasRoot || hasShizuku || hasDhizuku || hasSystemDsu
+            val isDeveloperOptionsEnabled = readBoolPref(AppPrefs.DEVELOPER_OPTIONS)
 
             _uiState.update {
                 it.copy(
+                    preferences = loadedPrefs,
                     isRoot = session.isRoot(),
                     hasRootAccess = hasRoot,
                     hasShizukuAccess = hasShizuku,
                     hasDhizukuAccess = hasDhizuku,
+                    hasSystemDsuAccess = hasSystemDsu,
                     canLoadGsiPrivileged = canLoadGsiPrivileged,
                     preferredPrivilegedMode = preferredMode,
                     appFontPreset = appFontPreset,
@@ -85,7 +86,7 @@ class SettingsViewModel @Inject constructor(
                     colorPaletteStyle = colorStyle,
                     colorSpecVersion = colorSpec,
                     seedColorPreset = seedColorPreset,
-                    isDeveloperOptionsEnabled = readBoolPref(AppPrefs.DEVELOPER_OPTIONS)
+                    isDeveloperOptionsEnabled = isDeveloperOptionsEnabled,
                 )
             }
         }
@@ -98,11 +99,11 @@ class SettingsViewModel @Inject constructor(
     fun togglePreference(preference: String, value: Boolean) {
         viewModelScope.launch {
             updateBoolPref(preference, value) {
-                _uiState.update {
+                _uiState.update { current ->
                     val cloneMap = hashMapOf<String, Boolean>()
-                    cloneMap.putAll(uiState.value.preferences)
+                    cloneMap.putAll(current.preferences)
                     cloneMap[preference] = value
-                    it.copy(preferences = cloneMap)
+                    current.copy(preferences = cloneMap)
                 }
             }
         }
@@ -146,6 +147,7 @@ class SettingsViewModel @Inject constructor(
                     hasRootAccess = hasRoot,
                     hasShizukuAccess = hasShizuku,
                     hasDhizukuAccess = hasDhizuku,
+                    hasSystemDsuAccess = hasSystemDsu,
                     canLoadGsiPrivileged = canLoadGsiPrivileged,
                 )
             }
@@ -208,7 +210,8 @@ class SettingsViewModel @Inject constructor(
         val root = if (uiState.value.hasRootAccess) "Root" else ""
         val shizuku = if (uiState.value.hasShizukuAccess) "Shizuku" else ""
         val dhizuku = if (uiState.value.hasDhizukuAccess) "Dhizuku" else ""
-        val available = listOf(root, shizuku, dhizuku).filter { it.isNotEmpty() }.joinToString(", ")
+        val systemDsu = if (uiState.value.hasSystemDsuAccess) "System" else ""
+        val available = listOf(root, shizuku, dhizuku, systemDsu).filter { it.isNotEmpty() }.joinToString(", ")
         return if (available.isEmpty()) {
             application.getString(R.string.privileged_none_available)
         } else {

@@ -177,6 +177,10 @@ class LogsViewModel @Inject constructor(
         }.timeInMillis
         val startOfWeek = Calendar.getInstance().apply {
             add(Calendar.DAY_OF_YEAR, -7)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
         }.timeInMillis
         val dateFiltered =
             when (dateFilter) {

@@ -235,8 +235,8 @@ fun Home(
 
         SheetDisplayState.IMAGESIZE_WARNING ->
             ImageSizeWarningSheet(
-                onClickConfirm = { homeViewModel.dismissSheet() },
-                onClickCancel = { homeViewModel.onCheckImageSizeCard() },
+                onClickConfirm = { homeViewModel.onConfirmImageSizeWarning() },
+                onClickCancel = { homeViewModel.dismissSheet() },
             )
 
         SheetDisplayState.DISCARD_DSU ->

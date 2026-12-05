@@ -24,8 +24,6 @@ import com.dsu.snap.R
 import com.dsu.snap.ui.components.AppScaffold
 import com.dsu.snap.ui.components.PreferenceItem
 import com.dsu.snap.ui.screen.Destinations
-import com.dsu.snap.ui.screen.inspector.GsiInspectorScreen
-import com.dsu.snap.ui.screen.inspector.GsiInspectorScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ListItemShapes

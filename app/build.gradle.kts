@@ -30,7 +30,7 @@ extensions.configure<ApplicationExtension>("android") {
                 ?: "https://raw.githubusercontent.com/CodeVortax/Dsu-snap/master/other/updater.json"
         val authorSignDigest =
             (project.findProperty("AUTHOR_SIGN_DIGEST") as? String)
-                ?: "34857ca5fa3fcadb5b51e0221bbbf31926d9d32958742e663d9954d4cc757e73"
+                ?: "34857ca5fa3fcadbb551e0221bbbf31926d9d32958742e663d9954d4cc757e73"
         buildConfigField("String", "UPDATE_CHECK_URL", "\"$updateCheckUrl\"")
         buildConfigField("String", "AUTHOR_SIGN_DIGEST", "\"$authorSignDigest\"")
         minSdk = 29

@@ -604,7 +604,7 @@ class HomeViewModel @Inject constructor(
             _uiState.update { it.copy(discardInProgress = false, discardFinishing = true) }
             delay(250)
             _uiState.update { it.copy(discardFinishing = false) }
-            startDSUInstallation()
+            startInstallation()
         }
     }
 
@@ -662,7 +662,8 @@ class HomeViewModel @Inject constructor(
         val selectedSize = FilenameUtils.getDigits(input)
         val sizeWithSuffix = FilenameUtils.appendToDigitsToString(input, "GB")
 
-        if (!disabledStorageCheck && selectedSize.isNotEmpty() && selectedSize.toInt() > maximumAllowedForAllocation) {
+        val parsedSize = selectedSize.toLongOrNull()
+        if (!disabledStorageCheck && parsedSize != null && parsedSize > maximumAllowedForAllocation.toLong()) {
             val fixedSize =
                 FilenameUtils.appendToDigitsToString("$maximumAllowedForAllocation", "GB")
             updateUserdataCard {
@@ -687,8 +688,13 @@ class HomeViewModel @Inject constructor(
             updateSheetState(SheetDisplayState.IMAGESIZE_WARNING)
         } else {
             dismissSheet()
+            updateImageSizeCard { it.copy(isSelected = false, text = "") }
         }
-        updateImageSizeCard { it.copy(isSelected = !it.isSelected, text = "") }
+    }
+
+    fun onConfirmImageSizeWarning() {
+        dismissSheet()
+        updateImageSizeCard { it.copy(isSelected = true, text = "") }
     }
 
     fun updateImageSize(input: String) {
@@ -710,7 +716,7 @@ class HomeViewModel @Inject constructor(
 
     fun onFileSelectionResult(uri: Uri) {
         val filename = FilenameUtils.queryName(application.contentResolver, uri)
-        val extension = filename.substringAfterLast(".", "")
+        val extension = filename.substringAfterLast(".", "").lowercase()
         val supportedFiles = arrayListOf("gz", "xz", "img", "gzip")
 
         if (Build.VERSION.SDK_INT > 29) {
