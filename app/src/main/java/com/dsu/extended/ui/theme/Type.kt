@@ -40,10 +40,23 @@ val GoogleSansCodeFamily = FontFamily(
     )
 )
 
+/**
+ * Baloo 2 variable font (SIL OFL 1.1) — the font used by the Focus app.
+ * Rounded and friendly, so it reads well for headers while staying legible in body text.
+ */
+@OptIn(ExperimentalTextApi::class)
+val Baloo2Family = FontFamily(
+    Font(
+        resId = R.font.baloo2_variable,
+        variationSettings = FontVariation.Settings(FontVariation.weight(400)),
+    )
+)
+
 enum class AppFontPreset {
     SYSTEM_DEFAULT,
     GOOGLE_SANS_FLEX,
-    GOOGLE_SANS_CODE;
+    GOOGLE_SANS_CODE,
+    BALOO_2;
 
     val value: String
         get() = name.lowercase()
@@ -61,6 +74,7 @@ fun resolveAppFontFamily(preset: AppFontPreset): FontFamily {
         AppFontPreset.SYSTEM_DEFAULT -> FontFamily.Default
         AppFontPreset.GOOGLE_SANS_FLEX -> GoogleSansFlexFamily
         AppFontPreset.GOOGLE_SANS_CODE -> GoogleSansCodeFamily
+        AppFontPreset.BALOO_2 -> Baloo2Family
     }
 }
 
@@ -86,6 +100,15 @@ fun createExpressiveTypography(preset: AppFontPreset): Typography {
         displayFont = FontFamily(Font(resId = R.font.google_sans_code, variationSettings = codeHeadlineSettings))
         headlineFont = FontFamily(Font(resId = R.font.google_sans_code, variationSettings = codeHeadlineSettings))
         bodyFont = FontFamily(Font(resId = R.font.google_sans_code, variationSettings = codeSettings))
+    } else if (preset == AppFontPreset.BALOO_2) {
+        // Baloo 2 only ships a weight axis, so lean on weight for hierarchy.
+        val balooDisplaySettings = FontVariation.Settings(FontVariation.weight(800))
+        val balooHeadlineSettings = FontVariation.Settings(FontVariation.weight(700))
+        val balooBodySettings = FontVariation.Settings(FontVariation.weight(450))
+
+        displayFont = FontFamily(Font(resId = R.font.baloo2_variable, variationSettings = balooDisplaySettings))
+        headlineFont = FontFamily(Font(resId = R.font.baloo2_variable, variationSettings = balooHeadlineSettings))
+        bodyFont = FontFamily(Font(resId = R.font.baloo2_variable, variationSettings = balooBodySettings))
     } else {
         // Zenith Preset Axes (Google Sans Flex)
         val displaySettings = FontVariation.Settings(

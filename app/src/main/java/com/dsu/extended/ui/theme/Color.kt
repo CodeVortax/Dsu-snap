@@ -147,3 +147,36 @@ object GradientColors {
         Color(0xFFFFCC80),
     )
 }
+
+// ═══════════════════════════════════════════════════════════════
+// User-selectable accent seed colors
+// The seed is fed to the Material color generator, so every tone in
+// the scheme (primary, containers, outline…) is derived from it.
+// ═══════════════════════════════════════════════════════════════
+
+enum class SeedColorPreset(val argb: Long) {
+    DEFAULT(0xFF0066FF),
+    INDIGO(0xFF3F51B5),
+    PURPLE(0xFF7C4DFF),
+    PINK(0xFFE91E63),
+    RED(0xFFD32F2F),
+    ORANGE(0xFFFF6D00),
+    AMBER(0xFFFFB300),
+    LIME(0xFF7CB342),
+    GREEN(0xFF2E7D32),
+    TEAL(0xFF00BFA5),
+    CYAN(0xFF0097A7),
+    GRAPHITE(0xFF546E7A);
+
+    val value: String
+        get() = name.lowercase()
+
+    val color: Color
+        get() = Color(argb)
+
+    companion object {
+        fun fromPreference(value: String?): SeedColorPreset {
+            return entries.firstOrNull { it.value == value } ?: DEFAULT
+        }
+    }
+}

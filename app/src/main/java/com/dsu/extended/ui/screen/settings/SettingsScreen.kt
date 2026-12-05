@@ -181,6 +181,14 @@ fun Settings(
                     onSelectMode = { settingsViewModel.setThemeMode(it) },
                 )
 
+            DialogSheetState.SEED_COLOR_SELECTOR ->
+                SeedColorSelectorExpressiveMenu(
+                    selectedPreset = uiState.seedColorPreset,
+                    useDynamicColor = uiState.useDynamicColor,
+                    onDismiss = { settingsViewModel.dismissDialog() },
+                    onSelectPreset = { settingsViewModel.setSeedColorPreset(it) },
+                )
+
             DialogSheetState.FONT_SELECTOR ->
                 FontPresetSelectorExpressiveMenu(
                     selectedPreset = uiState.appFontPreset,

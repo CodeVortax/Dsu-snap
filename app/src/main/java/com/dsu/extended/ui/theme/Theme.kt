@@ -210,6 +210,7 @@ fun DsuExtendedTheme(
     colorPaletteStyle: ColorPaletteStyle = ColorPaletteStyle.TONAL_SPOT,
     colorSpecVersion: ColorSpecVersion = ColorSpecVersion.SPEC_2021,
     appFontPreset: AppFontPreset = AppFontPreset.GOOGLE_SANS_FLEX,
+    seedColorPreset: SeedColorPreset = SeedColorPreset.DEFAULT,
     animateColors: Boolean = true,
     content: @Composable () -> Unit,
 ) {
@@ -256,7 +257,7 @@ fun DsuExtendedTheme(
             dynamicSystemColorScheme
         } else {
             materialColorScheme(
-                seedColor = dynamicSeedColor ?: Primary,
+                seedColor = dynamicSeedColor ?: seedColorPreset.color,
                 useDarkTheme = useDarkTheme,
                 colorPaletteStyle = effectivePaletteStyle,
                 specVersion = colorSpecVersion,

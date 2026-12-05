@@ -54,6 +54,7 @@ import com.dsu.extended.ui.theme.AppFontPreset
 import com.dsu.extended.ui.theme.ColorPaletteStyle
 import com.dsu.extended.ui.theme.ColorSpecVersion
 import com.dsu.extended.ui.theme.DsuExtendedTheme
+import com.dsu.extended.ui.theme.SeedColorPreset
 import com.dsu.extended.ui.theme.ThemeMode
 import com.dsu.extended.util.AppLogger
 import com.dsu.extended.util.DataStoreUtils
@@ -475,12 +476,16 @@ class MainActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultListe
             val colorSpecPreference =
                 preferences[stringPreferencesKey(AppPrefs.MATERIAL_COLOR_SPEC)] ?: ColorSpecVersion.SPEC_2021.value
             val colorSpecVersion = ColorSpecVersion.fromPreference(colorSpecPreference)
+            val seedColorPreset = SeedColorPreset.fromPreference(
+                preferences[stringPreferencesKey(AppPrefs.APP_SEED_COLOR)],
+            )
             DsuExtendedTheme(
                 themeMode = themeMode,
                 dynamicColor = useDynamicColor,
                 colorPaletteStyle = colorPaletteStyle,
                 colorSpecVersion = colorSpecVersion,
                 appFontPreset = appFontPreset,
+                seedColorPreset = seedColorPreset,
             ) {
                 CompositionLocalProvider(LocalContentMaxWidth provides contentMaxWidth) {
                     Navigation()

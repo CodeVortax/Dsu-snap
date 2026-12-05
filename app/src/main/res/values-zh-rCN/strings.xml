@@ -183,6 +183,8 @@
     <string name="app_font_system_default">系统默认</string>
 
     <string name="material_color_style">Material 配色风格</string>
+    <string name="accent_color_title">强调色</string>
+    <string name="accent_color_overridden_by_dynamic">正在使用壁纸取色——关闭动态取色后此强调色才会生效</string>
     <string name="material_color_style_tonal_spot">色调聚焦</string>
     <string name="material_color_style_expressive">表现力</string>
     <string name="material_color_style_vibrant">鲜艳</string>

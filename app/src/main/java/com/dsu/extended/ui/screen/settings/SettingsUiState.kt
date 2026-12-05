@@ -4,6 +4,7 @@ import com.dsu.extended.preferences.AppPrefs
 import com.dsu.extended.ui.theme.AppFontPreset
 import com.dsu.extended.ui.theme.ColorPaletteStyle
 import com.dsu.extended.ui.theme.ColorSpecVersion
+import com.dsu.extended.ui.theme.SeedColorPreset
 import com.dsu.extended.ui.theme.ThemeMode
 import com.dsu.extended.util.PreferredPrivilegedMode
 
@@ -15,6 +16,7 @@ enum class DialogSheetState {
     OPERATION_MODE_SELECTOR,
     THEME_MODE_SELECTOR,
     COLOR_STYLE_SELECTOR,
+    SEED_COLOR_SELECTOR,
     FONT_SELECTOR,
 }
 
@@ -39,6 +41,7 @@ data class SettingsUiState(
     val useDynamicColor: Boolean = false,
     val colorPaletteStyle: ColorPaletteStyle = ColorPaletteStyle.TONAL_SPOT,
     val colorSpecVersion: ColorSpecVersion = ColorSpecVersion.SPEC_2021,
+    val seedColorPreset: SeedColorPreset = SeedColorPreset.DEFAULT,
 ) {
     val useBuiltInInstaller: Boolean
         get() = preferences[AppPrefs.USE_BUILTIN_INSTALLER] ?: false

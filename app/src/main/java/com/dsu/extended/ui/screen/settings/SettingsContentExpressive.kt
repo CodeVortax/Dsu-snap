@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -75,6 +76,7 @@ import com.dsu.extended.ui.theme.Primary
 import com.dsu.extended.ui.theme.materialColorScheme
 import com.dsu.extended.ui.theme.ColorSpecVersion
 import com.dsu.extended.ui.theme.ColorPaletteStyle
+import com.dsu.extended.ui.theme.SeedColorPreset
 import com.dsu.extended.ui.theme.ThemeMode
 import com.dsu.extended.util.PreferredPrivilegedMode
 
@@ -167,6 +169,21 @@ fun SettingsContentExpressive(
         add { shapes ->
             PreferenceItem(
                 shapes = shapes,
+                title = stringResource(id = R.string.accent_color_title),
+                description = if (uiState.useDynamicColor) {
+                    stringResource(id = R.string.accent_color_overridden_by_dynamic)
+                } else {
+                    seedColorPresetLabel(uiState.seedColorPreset)
+                },
+                icon = Icons.Rounded.ColorLens,
+                onClick = {
+                    onOpenDialog(DialogSheetState.SEED_COLOR_SELECTOR)
+                },
+            )
+        }
+        add { shapes ->
+            PreferenceItem(
+                shapes = shapes,
                 title = stringResource(id = R.string.dynamic_color_title),
                 description = if (uiState.useDynamicColor) {
                     stringResource(id = R.string.dynamic_color_description_on)
@@ -207,6 +224,25 @@ internal fun appFontPresetLabel(preset: AppFontPreset): String {
         AppFontPreset.SYSTEM_DEFAULT -> stringResource(id = R.string.app_font_system_default)
         AppFontPreset.GOOGLE_SANS_FLEX -> "Google Sans Flex Rounded"
         AppFontPreset.GOOGLE_SANS_CODE -> "Google Sans Code"
+        AppFontPreset.BALOO_2 -> "Baloo 2 Rounded (Focus)"
+    }
+}
+
+@Composable
+internal fun seedColorPresetLabel(preset: SeedColorPreset): String {
+    return when (preset) {
+        SeedColorPreset.DEFAULT -> "Electric Blue (default)"
+        SeedColorPreset.INDIGO -> "Indigo"
+        SeedColorPreset.PURPLE -> "Purple"
+        SeedColorPreset.PINK -> "Pink"
+        SeedColorPreset.RED -> "Red"
+        SeedColorPreset.ORANGE -> "Orange"
+        SeedColorPreset.AMBER -> "Amber"
+        SeedColorPreset.LIME -> "Lime"
+        SeedColorPreset.GREEN -> "Green"
+        SeedColorPreset.TEAL -> "Teal"
+        SeedColorPreset.CYAN -> "Cyan"
+        SeedColorPreset.GRAPHITE -> "Graphite"
     }
 }
 
@@ -336,6 +372,11 @@ internal fun FontPresetSelectorExpressiveMenu(
             key = AppFontPreset.GOOGLE_SANS_CODE.name,
             icon = Icons.Rounded.TextFields,
             title = "Google Sans Code",
+        ),
+        SelectionOption(
+            key = AppFontPreset.BALOO_2.name,
+            icon = Icons.Rounded.TextFields,
+            title = "Baloo 2 Rounded (Focus)",
         ),
     )
     ExpressiveSelectionDialog(
@@ -542,6 +583,128 @@ private fun ColorStyleSelectorRow(
             text = title,
             style = MaterialTheme.typography.titleMedium,
             color = titleColor,
+            modifier = Modifier.weight(1f),
+        )
+        RadioButton(selected = selected, onClick = onClick)
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun SeedColorSelectorExpressiveMenu(
+    selectedPreset: SeedColorPreset,
+    useDynamicColor: Boolean,
+    onDismiss: () -> Unit,
+    onSelectPreset: (SeedColorPreset) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(id = R.string.accent_color_title),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 480.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (useDynamicColor) {
+                    Text(
+                        text = stringResource(id = R.string.accent_color_overridden_by_dynamic),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                SeedColorPreset.entries.chunked(2).forEach { rowPresets ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        rowPresets.forEach { preset ->
+                            SeedColorSwatchRow(
+                                preset = preset,
+                                selected = selectedPreset == preset,
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    onSelectPreset(preset)
+                                    onDismiss()
+                                },
+                            )
+                        }
+                        // Keep the last odd entry the same width as paired rows.
+                        if (rowPresets.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(id = R.string.close))
+            }
+        },
+    )
+}
+
+@Composable
+private fun SeedColorSwatchRow(
+    preset: SeedColorPreset,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val scheme = remember(preset) {
+        materialColorScheme(
+            seedColor = preset.color,
+            useDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f,
+            colorPaletteStyle = ColorPaletteStyle.TONAL_SPOT,
+        )
+    }
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        animationSpec = spring(),
+        label = "seedSwatchRowContainer",
+    )
+    Row(
+        modifier = modifier
+            .background(color = containerColor, shape = RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        // Four derived tones, so the swatch shows what the palette actually looks like.
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape),
+        ) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                listOf(scheme.primary, scheme.secondary, scheme.primaryContainer, scheme.tertiary).forEach { tone ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .background(tone),
+                    )
+                }
+            }
+        }
+        Text(
+            text = seedColorPresetLabel(preset),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            maxLines = 1,
             modifier = Modifier.weight(1f),
         )
         RadioButton(selected = selected, onClick = onClick)

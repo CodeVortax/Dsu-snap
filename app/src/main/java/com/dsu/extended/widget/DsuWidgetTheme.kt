@@ -19,7 +19,7 @@ import com.dsu.extended.preferences.AppPrefs
 import com.dsu.extended.ui.theme.AppFontPreset
 import com.dsu.extended.ui.theme.ColorPaletteStyle
 import com.dsu.extended.ui.theme.ColorSpecVersion
-import com.dsu.extended.ui.theme.Primary
+import com.dsu.extended.ui.theme.SeedColorPreset
 import com.dsu.extended.ui.theme.ThemeMode
 import com.dsu.extended.ui.theme.materialColorScheme
 import com.dsu.extended.ui.theme.toOledSurfaceScheme
@@ -43,6 +43,10 @@ object DsuWidgetTheme {
             prefs?.get(stringPreferencesKey(AppPrefs.MATERIAL_COLOR_SPEC))
                 ?: ColorSpecVersion.SPEC_2021.value,
         )
+        // Same seed the app uses when dynamic color is off, so widget and app match.
+        val seedColor = SeedColorPreset.fromPreference(
+            prefs?.get(stringPreferencesKey(AppPrefs.APP_SEED_COLOR)),
+        ).color
         val useDynamic = prefs?.get(booleanPreferencesKey(AppPrefs.USE_DYNAMIC_COLOR)) ?: false
         val themeMode = ThemeMode.fromPreference(
             prefs?.get(stringPreferencesKey(AppPrefs.THEME_MODE))
@@ -64,9 +68,9 @@ object DsuWidgetTheme {
                 val wp = WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
                 val seed = wp?.primaryColor ?: wp?.secondaryColor ?: wp?.tertiaryColor
                 seed?.toArgb()?.let { Color(it) }
-            }.getOrNull() ?: systemDynamicLight?.primary ?: Primary
+            }.getOrNull() ?: systemDynamicLight?.primary ?: seedColor
         } else {
-            Primary
+            seedColor
         }
 
         val lightScheme = if (hasDynamic && colorStyle == ColorPaletteStyle.TONAL_SPOT && systemDynamicLight != null) {
@@ -126,6 +130,8 @@ object DsuWidgetTheme {
             AppFontPreset.SYSTEM_DEFAULT -> null
             AppFontPreset.GOOGLE_SANS_FLEX -> FontFamily.SansSerif
             AppFontPreset.GOOGLE_SANS_CODE -> FontFamily.Monospace
+            // Baloo 2 is a rounded sans; Glance can only pick system families here.
+            AppFontPreset.BALOO_2 -> FontFamily.SansSerif
         }
     }
 

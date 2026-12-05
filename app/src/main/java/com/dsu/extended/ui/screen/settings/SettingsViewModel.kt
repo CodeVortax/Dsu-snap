@@ -22,6 +22,7 @@ import com.dsu.extended.preferences.AppPrefs
 import com.dsu.extended.ui.theme.AppFontPreset
 import com.dsu.extended.ui.theme.ColorPaletteStyle
 import com.dsu.extended.ui.theme.ColorSpecVersion
+import com.dsu.extended.ui.theme.SeedColorPreset
 import com.dsu.extended.ui.theme.ThemeMode
 import com.dsu.extended.util.OperationMode
 import com.dsu.extended.util.OperationModeUtils
@@ -62,6 +63,7 @@ class SettingsViewModel @Inject constructor(
             val themeMode = ThemeMode.fromPreference(readStringPref(AppPrefs.THEME_MODE))
             val colorStyle = ColorPaletteStyle.fromPreference(readStringPref(AppPrefs.MATERIAL_COLOR_STYLE))
             val colorSpec = ColorSpecVersion.fromPreference(readStringPref(AppPrefs.MATERIAL_COLOR_SPEC))
+            val seedColorPreset = SeedColorPreset.fromPreference(readStringPref(AppPrefs.APP_SEED_COLOR))
             val dynamicColor = DataStoreUtils.readBoolPref(dataStore, AppPrefs.USE_DYNAMIC_COLOR, false)
             val hasRoot = probeHasRoot()
             val hasShizuku = OperationModeUtils.isShizukuPermissionGranted(application)
@@ -82,6 +84,7 @@ class SettingsViewModel @Inject constructor(
                     useDynamicColor = dynamicColor,
                     colorPaletteStyle = colorStyle,
                     colorSpecVersion = colorSpec,
+                    seedColorPreset = seedColorPreset,
                     isDeveloperOptionsEnabled = readBoolPref(AppPrefs.DEVELOPER_OPTIONS)
                 )
             }
@@ -185,6 +188,14 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             updateStringPref(AppPrefs.MATERIAL_COLOR_SPEC, specVersion.value)
             _uiState.update { it.copy(colorSpecVersion = specVersion) }
+            refreshWidget()
+        }
+    }
+
+    fun setSeedColorPreset(preset: SeedColorPreset) {
+        viewModelScope.launch {
+            updateStringPref(AppPrefs.APP_SEED_COLOR, preset.value)
+            _uiState.update { it.copy(seedColorPreset = preset) }
             refreshWidget()
         }
     }
