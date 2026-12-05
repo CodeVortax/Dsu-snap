@@ -1,8 +1,8 @@
 # Contributors
 
-## This fork (Dsu-snap)
+## This fork (Dsu Snap)
 
-- [CodeVortax](https://github.com/CodeVortax) maintains this fork of Dsu Extended.
+- [CodeVortax](https://github.com/CodeVortax) maintains **Dsu Snap**, a fork of Dsu Extended.
 
 ## Upstream (Dsu Extended)
 

@@ -1,6 +1,6 @@
 # Releases and verification
 
-This repository is a fork of [kerneldroid/Dsu-Extended](https://github.com/kerneldroid/Dsu-Extended), published as **Dsu-snap** and maintained by [@CodeVortax](https://github.com/CodeVortax). Fork builds are released from this repository and must be verified against `CodeVortax/Dsu-snap`, not upstream:
+This repository is a fork of [kerneldroid/Dsu-Extended](https://github.com/kerneldroid/Dsu-Extended), published as **Dsu Snap** and maintained by [@CodeVortax](https://github.com/CodeVortax). Dsu Snap builds are released from this repository and must be verified against `CodeVortax/Dsu-snap`, not upstream:
 
 ```sh
 gh attestation verify ./app-release.apk \

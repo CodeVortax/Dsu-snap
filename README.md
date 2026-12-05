@@ -1,18 +1,18 @@
-<h1><img src="docs/assets/dsu-extended-icon.svg" width="48" height="48" align="absmiddle" alt=""> Dsu Extended <sub>— Dsu-snap fork</sub></h1>
+<h1><img src="docs/assets/dsu-extended-icon.svg" width="48" height="48" align="absmiddle" alt=""> Dsu Snap</h1>
 
-Dsu Extended is an Android app for installing, inspecting, and managing Generic System Images (GSIs) through Android's Dynamic System Updates (DSU) framework. It supports Root, Shizuku, Dhizuku, and ADB script modes.
+Dsu Snap is an Android app for installing, inspecting, and managing Generic System Images (GSIs) through Android's Dynamic System Updates (DSU) framework. It supports Root, Shizuku, Dhizuku, and ADB script modes.
 
-> **Fork notice:** This repository, **Dsu-snap**, is a fork of [**Dsu Extended**](https://github.com/kerneldroid/Dsu-Extended) by [@kerneldroid](https://github.com/kerneldroid) — originally started as a fork of DSU-Sideloader by [@senodroid](https://github.com/senodroid). The upstream project is the source of this codebase; this fork is maintained by [@CodeVortax](https://github.com/CodeVortax). All credit for the original app, design, and features belongs to the upstream authors and contributors listed under [Credits](#credits).
+> **Fork notice:** This repository, **Dsu Snap** (repo name `Dsu-snap`), is a fork of [**Dsu Extended**](https://github.com/kerneldroid/Dsu-Extended) by [@kerneldroid](https://github.com/kerneldroid) — originally started as a fork of DSU-Sideloader by [@senodroid](https://github.com/senodroid). The upstream project is the source of this codebase; this fork is maintained by [@CodeVortax](https://github.com/CodeVortax). All credit for the original app, design, and features belongs to the upstream authors and contributors listed under [Credits](#credits).
 
-[Upstream releases](https://github.com/kerneldroid/Dsu-Extended/releases/latest) · [Fork releases](https://github.com/CodeVortax/Dsu-snap/releases) · [User Wiki](https://github.com/kerneldroid/Dsu-Extended/wiki) · [Upstream source](https://github.com/kerneldroid/Dsu-Extended) · [Verify a release](docs/releases.md) · [Contributors](HELPED.md)
+[Upstream releases](https://github.com/kerneldroid/Dsu-Extended/releases/latest) · [Dsu Snap releases](https://github.com/CodeVortax/Dsu-snap/releases) · [Upstream User Wiki](https://github.com/kerneldroid/Dsu-Extended/wiki) · [Upstream source](https://github.com/kerneldroid/Dsu-Extended) · [Verify a release](docs/releases.md) · [Contributors](HELPED.md)
 
 ## Get started
 
 1. Install the release APK on a device running Android 10 (API 29) or later with Project Treble and dynamic partitions.
-2. Open **Dsu Extended** and grant access to a working folder when prompted.
+2. Open **Dsu Snap** and grant access to a working folder when prompted.
 3. Choose an installation mode (Root, Shizuku / Nightzuku, Dhizuku, or ADB script), select a GSI image (`.img`, `.img.gz`, `.img.xz`, or `.zip`), review the pre-install compatibility report, and start installation.
 
-See the [User Wiki](https://github.com/kerneldroid/Dsu-Extended/wiki) for privilege mode details, partition management, boot safety, and troubleshooting.
+See the [Upstream User Wiki](https://github.com/kerneldroid/Dsu-Extended/wiki) for privilege mode details, partition management, boot safety, and troubleshooting.
 
 ## Features
 
@@ -67,7 +67,7 @@ Licensed under the [Apache License 2.0](LICENSE).
 - **Partition Manager inspiration:** [DSU-Sideloader-Plus](https://github.com/yangFenTuoZi/DSU-Sideloader-Plus) by [@yangFenTuoZi](https://github.com/yangFenTuoZi)
 - **Contributors:** [@xiang473535976](https://github.com/xiang473535976), [@sunuazizrahayu](https://github.com/sunuazizrahayu), and everyone in [HELPED.md](HELPED.md)
 
-**This fork — Dsu-snap:**
+**This fork — Dsu Snap:**
 
 - **Fork Maintainer:** [@CodeVortax](https://github.com/CodeVortax)
 - **Based on:** [kerneldroid/Dsu-Extended](https://github.com/kerneldroid/Dsu-Extended) (upstream, unmodified base)

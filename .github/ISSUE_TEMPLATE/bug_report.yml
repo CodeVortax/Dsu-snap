@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a crash, wrong behavior, or failed DSU installation in Dsu Extended.
+description: Report a crash, wrong behavior, or failed DSU installation in Dsu Snap.
 labels: ["bug"]
 body:
   - type: markdown
@@ -39,7 +39,7 @@ body:
     id: operation-mode
     attributes:
       label: Operation mode shown in the app
-      description: Visible on the Home screen / Settings of Dsu Extended.
+      description: Visible on the Home screen / Settings of Dsu Snap.
       options:
         - Root
         - Shizuku

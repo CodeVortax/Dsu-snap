@@ -1,5 +1,5 @@
 name: Feature request
-description: Propose a new capability or improvement for Dsu Extended.
+description: Propose a new capability or improvement for Dsu Snap.
 labels: ["enhancement"]
 body:
   - type: textarea

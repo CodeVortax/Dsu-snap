@@ -1,4 +1,6 @@
-# Contributing to DSU Extended
+# Contributing to Dsu Snap
+
+Dsu Snap is a fork of [Dsu Extended](https://github.com/kerneldroid/Dsu-Extended); changes that fit upstream are welcome there too.
 
 Issues and pull requests are open. Quality bar is enforced: low-effort reports and AI-generated filler are closed without discussion.
 
