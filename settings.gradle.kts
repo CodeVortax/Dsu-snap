@@ -14,5 +14,5 @@ dependencyResolutionManagement {
         maven { setUrl("https://jitpack.io") }
     }
 }
-rootProject.name = "Dsu Extended"
+rootProject.name = "Dsu Snap"
 include(":app", ":hidden-api-stub")

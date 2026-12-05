@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Dsu Extended</string>
+    <string name="app_name" translatable="false">Dsu Snap</string>
 
     <!--
         Home screen
@@ -18,11 +18,11 @@
     <string name="continue_anyway">仍然继续</string>
 
     <string name="missing_permission">缺少权限</string>
-    <string name="missing_permission_description">Dsu Extended 需要 READ_LOGS 权限（用于读取 logcat）。\n该权限用于获取安装进度并诊断 DSU 安装错误。\n\n** 授予此权限后可能需要重启应用。</string>
+    <string name="missing_permission_description">Dsu Snap 需要 READ_LOGS 权限（用于读取 logcat）。\n该权限用于获取安装进度并诊断 DSU 安装错误。\n\n** 授予此权限后可能需要重启应用。</string>
     <string name="granting_permission">正在等待服务授予权限，请稍候…</string>
 
     <string name="unlocked_bl_warn">Bootloader 已解锁</string>
-    <string name="unlocked_bl_warn_desc">Dsu Extended 需要已解锁的 Bootloader，在部分设备上使用已锁定的 Bootloader 安装镜像可能存在危险。使用本应用之前，您：\n- 必须解锁 Bootloader。\n- 必须有办法恢复设备原厂固件。\n- 建议进行完整备份。\n本应用面向开发者和高级用户，请务必注意风险。</string>
+    <string name="unlocked_bl_warn_desc">Dsu Snap 需要已解锁的 Bootloader，在部分设备上使用已锁定的 Bootloader 安装镜像可能存在危险。使用本应用之前，您：\n- 必须解锁 Bootloader。\n- 必须有办法恢复设备原厂固件。\n- 建议进行完整备份。\n本应用面向开发者和高级用户，请务必注意风险。</string>
 
     <!-- Installation card -->
     <string name="select_gsi_info">选择要安装的文件</string>
@@ -72,21 +72,21 @@
     <string name="discard_dsu">放弃 DSU</string>
 
     <!-- Allocation error card -->
-    <string name="allocation_error_description">在 sdcard 上分配空间失败，您可以尝试以下修复方法：\n - 安装 Dsu Extended 的 Magisk 模块。\n - 卸载 sdcard（您可以在设置中永久开启此选项）。</string>
+    <string name="allocation_error_description">在 sdcard 上分配空间失败，您可以尝试以下修复方法：\n - 安装 Dsu Snap 的 Magisk 模块。\n - 卸载 sdcard（您可以在设置中永久开启此选项）。</string>
     <string name="allocation_error_action">卸载 SD 卡并重试</string>
 
     <!-- No free storage error card -->
     <string name="storage_error_description">Android 要求至少保留 %1$s%% 的可用存储空间才能继续安装，请释放一些空间后重试。</string>
 
     <!-- Filesystem features not found error card -->
-    <string name="fs_features_error_description">您的内核可能在与 GSI 守护进程预期不同的路径上注册 f2fs，您可以尝试以下修复方法：\n - 安装 Dsu Extended 的 Magisk 模块。\n - 更换内核。</string>
+    <string name="fs_features_error_description">您的内核可能在与 GSI 守护进程预期不同的路径上注册 f2fs，您可以尝试以下修复方法：\n - 安装 Dsu Snap 的 Magisk 模块。\n - 更换内核。</string>
 
     <!-- SELinux error card -->
-    <string name="selinux_error_description">看起来 SELinux 拒绝正在阻止 DSU 安装，您可以尝试以下修复方法：\n - 安装 Dsu Extended 的 Magisk 模块。\n - 如果您正在使用 sdcard，请尝试卸载它（设置中提供了该选项）。\n - 将 SELinux 切换为宽容模式（不推荐，会削弱设备安全性）。</string>
+    <string name="selinux_error_description">看起来 SELinux 拒绝正在阻止 DSU 安装，您可以尝试以下修复方法：\n - 安装 Dsu Snap 的 Magisk 模块。\n - 如果您正在使用 sdcard，请尝试卸载它（设置中提供了该选项）。\n - 将 SELinux 切换为宽容模式（不推荐，会削弱设备安全性）。</string>
     <string name="selinux_error_action">以宽容模式重试</string>
 
     <!-- Extents error card -->
-    <string name="extents_error_description">在 Android 10 设备上，镜像/文件系统需要超过 512 个 extents，您可以尝试以下修复方法：\n - 安装 Dsu Extended 的 Magisk 模块。</string>
+    <string name="extents_error_description">在 Android 10 设备上，镜像/文件系统需要超过 512 个 extents，您可以尝试以下修复方法：\n - 安装 Dsu Snap 的 Magisk 模块。</string>
 
     <!-- Other errors card -->
     <string name="failed_create_partition">创建 %1$s 分区失败。</string>
@@ -124,7 +124,7 @@
 
     <!-- Image size dialog -->
     <string name="dialog_image_size">设置镜像大小？</string>
-    <string name="dialog_image_size_description">Dsu Extended 会自动为您设置此参数，手动设置镜像大小是强烈不建议的做法。</string>
+    <string name="dialog_image_size_description">Dsu Snap 会自动为您设置此参数，手动设置镜像大小是强烈不建议的做法。</string>
     <string name="set_anyway">仍然设置</string>
 
     <!-- What is DSU card -->

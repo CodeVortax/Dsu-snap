@@ -118,7 +118,7 @@ object LogsStore {
     private fun buildGsiSnapshotText(isRoot: Boolean): String {
         val now = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
         val builder = StringBuilder()
-        builder.appendLine("DSU Extended GSI Log Snapshot")
+        builder.appendLine("Dsu Snap GSI Log Snapshot")
         builder.appendLine("generated_at=$now")
         builder.appendLine("filter=GSI/DSU lines only")
         builder.appendLine("root=$isRoot")

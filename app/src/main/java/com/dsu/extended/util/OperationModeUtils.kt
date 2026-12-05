@@ -8,7 +8,7 @@ import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuProvider
 
 /**
- * Dsu Extended operation modes
+ * Dsu Snap operation modes
  *
  * ADB (unrooted): Default operation mode when other modes aren't available
  * Features:

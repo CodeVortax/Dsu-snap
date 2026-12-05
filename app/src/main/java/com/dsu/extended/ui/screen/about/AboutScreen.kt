@@ -164,7 +164,7 @@ private val GithubMarkIcon: ImageVector by lazy {
 
 object AboutLinks {
     const val CONTRIBUTORS_URL = "https://github.com/kerneldroid/Dsu-Extended/graphs/contributors"
-    const val REPOSITORY_URL = "https://github.com/kerneldroid/Dsu-Extended"
+    const val REPOSITORY_URL = "https://github.com/CodeVortax/Dsu-snap"
     const val WSTXDA_GITHUB = "https://github.com/WSTxda"
     const val VEGABOBO_GITHUB = "https://github.com/VegaBobo"
     const val KERNELDROID_GITHUB = "https://github.com/kerneldroid"
