@@ -27,7 +27,7 @@ extensions.configure<ApplicationExtension>("android") {
         this.versionName = "1.3.2"
         val updateCheckUrl =
             (project.findProperty("UPDATE_CHECK_URL") as? String)
-                ?: "https://raw.githubusercontent.com/kerneldroid/Dsu-Extended/master/other/updater.json"
+                ?: "https://raw.githubusercontent.com/CodeVortax/Dsu-snap/master/other/updater.json"
         val authorSignDigest =
             (project.findProperty("AUTHOR_SIGN_DIGEST") as? String)
                 ?: "34857ca5fa3fcadb5b51e0221bbbf31926d9d32958742e663d9954d4cc757e73"

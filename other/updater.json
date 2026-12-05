@@ -1,7 +1,7 @@
 {
-  "identifier": "dsu_extended",
+  "identifier": "dsu_snap",
   "versionCode": 27,
   "versionName": "1.3.2",
-  "apkUrl": "https://github.com/kerneldroid/Dsu-Extended/releases/latest/download/app-release.apk",
-  "changelogUrl": "https://github.com/kerneldroid/Dsu-Extended/releases/latest"
+  "apkUrl": "https://github.com/CodeVortax/Dsu-snap/releases/latest/download/app-release.apk",
+  "changelogUrl": "https://github.com/CodeVortax/Dsu-snap/releases/latest"
 }
