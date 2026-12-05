@@ -92,10 +92,10 @@ jobs:
           set -euo pipefail
           certs=$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs \
             app/build/outputs/apk/release/app-release.apk)
-          expected="f20611c8371f47af456a81d3682e31955655fec43178bb5d5d6d40778e85878b"
+          expected="34857ca5fa3fcadb5b51e0221bbbf31926d9d32958742e663d9954d4cc757e73"
           fingerprint=$(awk -F': ' '/certificate SHA-256 digest: / {print $NF}' <<< "$certs" | sort -u)
           if [[ "$fingerprint" != "$expected" ]]; then
-            echo "::error::APK signer does not match the Dsu Extended release certificate."
+            echo "::error::APK signer does not match the Dsu Snap release certificate."
             exit 1
           fi
 
@@ -121,7 +121,7 @@ jobs:
         if: github.event_name != 'pull_request' && steps.provenance.outputs.bundle-path != ''
         env:
           BUNDLE_PATH: ${{ steps.provenance.outputs.bundle-path }}
-        run: cp -- "$BUNDLE_PATH" dist/dsu-extended-provenance.sigstore.json
+        run: cp -- "$BUNDLE_PATH" dist/dsu-snap-provenance.sigstore.json
 
       - name: Archive release artifacts
         uses: actions/upload-artifact@v7

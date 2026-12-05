@@ -45,6 +45,8 @@ cd Dsu-snap
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
+Official Dsu Snap APKs are built, signed, tested, and attested by GitHub Actions rather than locally. See [docs/build-and-release.md](docs/build-and-release.md) for triggering a build, bumping the version, and managing the signing secrets.
+
 To build the unmodified upstream code instead, clone [kerneldroid/Dsu-Extended](https://github.com/kerneldroid/Dsu-Extended).
 
 ## Contributing

@@ -91,10 +91,10 @@ jobs:
           set -euo pipefail
           certs=$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs \
             app/build/outputs/apk/release/app-release.apk)
-          expected="f20611c8371f47af456a81d3682e31955655fec43178bb5d5d6d40778e85878b"
+          expected="34857ca5fa3fcadb5b51e0221bbbf31926d9d32958742e663d9954d4cc757e73"
           fingerprint=$(awk -F': ' '/certificate SHA-256 digest: / {print $NF}' <<< "$certs" | sort -u)
           if [[ "$fingerprint" != "$expected" ]]; then
-            echo "::error::APK signer does not match the Dsu Extended release certificate."
+            echo "::error::APK signer does not match the Dsu Snap release certificate."
             exit 1
           fi
 
@@ -107,7 +107,7 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v7
         with:
-          name: dsu-extended-signed-apk
+          name: dsu-snap-signed-apk
           path: dist/app-release.apk
           if-no-files-found: error
           overwrite: true
@@ -125,7 +125,7 @@ jobs:
       - name: Download signed APK
         uses: actions/download-artifact@v8
         with:
-          name: dsu-extended-signed-apk
+          name: dsu-snap-signed-apk
           path: dist
 
       - name: Attest APK build provenance
@@ -140,16 +140,16 @@ jobs:
           BUNDLE_PATH: ${{ steps.provenance.outputs.bundle-path }}
         run: |
           set -euo pipefail
-          cp -- "$BUNDLE_PATH" dsu-extended-provenance.sigstore.json
+          cp -- "$BUNDLE_PATH" dsu-snap-provenance.sigstore.json
           sha256sum -- app-release.apk > SHA256SUMS
 
       - name: Upload release bundle
         uses: actions/upload-artifact@v7
         with:
-          name: dsu-extended-release
+          name: dsu-snap-release
           path: |
             dist/app-release.apk
-            dist/dsu-extended-provenance.sigstore.json
+            dist/dsu-snap-provenance.sigstore.json
             dist/SHA256SUMS
           if-no-files-found: error
           overwrite: true
@@ -168,7 +168,7 @@ jobs:
       - name: Download release bundle
         uses: actions/download-artifact@v8
         with:
-          name: dsu-extended-release
+          name: dsu-snap-release
           path: dist
 
       - name: Create or update GitHub Release
@@ -183,7 +183,7 @@ jobs:
             echo "::error::Release tag must start with 'v' (got '$tag')."
             exit 1
           fi
-          assets=(dist/app-release.apk dist/dsu-extended-provenance.sigstore.json dist/SHA256SUMS)
+          assets=(dist/app-release.apk dist/dsu-snap-provenance.sigstore.json dist/SHA256SUMS)
           (cd dist && sha256sum --check --strict SHA256SUMS)
 
           if is_draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null); then
@@ -195,7 +195,7 @@ jobs:
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --draft --generate-notes \
-              --title "Dsu Extended ${tag}"
+              --title "Dsu Snap ${tag}"
           fi
           gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           if [[ "$KEEP_DRAFT" != "true" ]]; then

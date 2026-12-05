@@ -38,8 +38,10 @@ gh attestation verify ./app-release.apk \
 
 To verify offline using the downloaded provenance bundle, add `--bundle ./dsu-extended-provenance.sigstore.json`.
 
-You can also inspect the Android signing certificate with `apksigner verify --print-certs app-release.apk` from Android SDK Build Tools. The expected SHA-256 certificate digest is:
+You can also inspect the Android signing certificate with `apksigner verify --print-certs app-release.apk` from Android SDK Build Tools. The expected SHA-256 certificate digest for **upstream** Dsu Extended releases is:
 
 ```text
 f20611c8371f47af456a81d3682e31955655fec43178bb5d5d6d40778e85878b
 ```
+
+The expected digest for **Dsu Snap** releases, and how the signing secrets are configured, is documented in [build-and-release.md](build-and-release.md).

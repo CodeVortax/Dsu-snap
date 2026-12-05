@@ -30,7 +30,7 @@ extensions.configure<ApplicationExtension>("android") {
                 ?: "https://raw.githubusercontent.com/kerneldroid/Dsu-Extended/master/other/updater.json"
         val authorSignDigest =
             (project.findProperty("AUTHOR_SIGN_DIGEST") as? String)
-                ?: "f20611c8371f47af456a81d3682e31955655fec43178bb5d5d6d40778e85878b"
+                ?: "34857ca5fa3fcadb5b51e0221bbbf31926d9d32958742e663d9954d4cc757e73"
         buildConfigField("String", "UPDATE_CHECK_URL", "\"$updateCheckUrl\"")
         buildConfigField("String", "AUTHOR_SIGN_DIGEST", "\"$authorSignDigest\"")
         minSdk = 29
