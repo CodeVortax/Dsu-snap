@@ -659,10 +659,11 @@ private fun SeedColorSwatchRow(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val scheme = remember(preset) {
+    val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val scheme = remember(preset, isDarkTheme) {
         materialColorScheme(
             seedColor = preset.color,
-            useDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f,
+            useDarkTheme = isDarkTheme,
             colorPaletteStyle = ColorPaletteStyle.TONAL_SPOT,
         )
     }
