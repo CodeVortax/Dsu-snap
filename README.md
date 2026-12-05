@@ -1,8 +1,10 @@
-<h1><img src="docs/assets/dsu-extended-icon.svg" width="48" height="48" align="absmiddle" alt=""> Dsu Extended</h1>
+<h1><img src="docs/assets/dsu-extended-icon.svg" width="48" height="48" align="absmiddle" alt=""> Dsu Extended <sub>— Dsu-snap fork</sub></h1>
 
 Dsu Extended is an Android app for installing, inspecting, and managing Generic System Images (GSIs) through Android's Dynamic System Updates (DSU) framework. It supports Root, Shizuku, Dhizuku, and ADB script modes.
 
-[Download APK](https://github.com/kerneldroid/Dsu-Extended/releases/latest) · [User Wiki](https://github.com/kerneldroid/Dsu-Extended/wiki) · [Verify a release](docs/releases.md) · [Contributors](HELPED.md)
+> **Fork notice:** This repository, **Dsu-snap**, is a fork of [**Dsu Extended**](https://github.com/kerneldroid/Dsu-Extended) by [@kerneldroid](https://github.com/kerneldroid) — originally started as a fork of DSU-Sideloader by [@senodroid](https://github.com/senodroid). The upstream project is the source of this codebase; this fork is maintained by [@CodeVortax](https://github.com/CodeVortax). All credit for the original app, design, and features belongs to the upstream authors and contributors listed under [Credits](#credits).
+
+[Upstream releases](https://github.com/kerneldroid/Dsu-Extended/releases/latest) · [Fork releases](https://github.com/CodeVortax/Dsu-snap/releases) · [User Wiki](https://github.com/kerneldroid/Dsu-Extended/wiki) · [Upstream source](https://github.com/kerneldroid/Dsu-Extended) · [Verify a release](docs/releases.md) · [Contributors](HELPED.md)
 
 ## Get started
 
@@ -36,17 +38,21 @@ See the [User Wiki](https://github.com/kerneldroid/Dsu-Extended/wiki) for privil
 Use JDK 21 and Android SDK Platform 37. The Gradle wrapper builds the debug APK and runs the JVM unit test suite.
 
 ```sh
-git clone https://github.com/kerneldroid/Dsu-Extended.git
-cd Dsu-Extended
+git clone https://github.com/CodeVortax/Dsu-snap.git
+cd Dsu-snap
 ./gradlew :app:assembleDebug :app:testDebugUnitTest
 ```
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
+To build the unmodified upstream code instead, clone [kerneldroid/Dsu-Extended](https://github.com/kerneldroid/Dsu-Extended).
+
 ## Contributing
 
-- Use [Issues](https://github.com/kerneldroid/Dsu-Extended/issues) to report a reproducible bug or propose a focused improvement.
+- Use this fork's [Issues](https://github.com/CodeVortax/Dsu-snap/issues) to report a bug or propose an improvement against this fork.
+- Bugs and feature requests that affect the original app should go to [upstream issues](https://github.com/kerneldroid/Dsu-Extended/issues).
 - See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+- Keep `upstream` configured (`git remote add upstream https://github.com/kerneldroid/Dsu-Extended.git`) and rebase on it so changes stay easy to send upstream.
 
 ## License
 
@@ -54,7 +60,14 @@ Licensed under the [Apache License 2.0](LICENSE).
 
 ## Credits
 
-- **Main Developer:** [@kerneldroid](https://github.com/kerneldroid)
-- **Original Fork Author:** [@senodroid](https://github.com/senodroid)
+**Upstream — [Dsu Extended](https://github.com/kerneldroid/Dsu-Extended):**
+
+- **Main Developer:** [@kerneldroid](https://github.com/kerneldroid) — original author and maintainer of Dsu Extended.
+- **Original Fork Author:** [@senodroid](https://github.com/senodroid) — author of DSU-Sideloader, which Dsu Extended was forked from.
 - **Partition Manager inspiration:** [DSU-Sideloader-Plus](https://github.com/yangFenTuoZi/DSU-Sideloader-Plus) by [@yangFenTuoZi](https://github.com/yangFenTuoZi)
-- **Contributors:** See [HELPED.md](HELPED.md)
+- **Contributors:** [@xiang473535976](https://github.com/xiang473535976), [@sunuazizrahayu](https://github.com/sunuazizrahayu), and everyone in [HELPED.md](HELPED.md)
+
+**This fork — Dsu-snap:**
+
+- **Fork Maintainer:** [@CodeVortax](https://github.com/CodeVortax)
+- **Based on:** [kerneldroid/Dsu-Extended](https://github.com/kerneldroid/Dsu-Extended) (upstream, unmodified base)

@@ -1,6 +1,18 @@
 # Releases and verification
 
-All official Dsu Extended releases are built, tested, signed, and attested in GitHub Actions CI ([`.github/workflows/release.yml`](../.github/workflows/release.yml)). Open the [GitHub Releases page](https://github.com/kerneldroid/Dsu-Extended/releases) to download release files.
+This repository is a fork of [kerneldroid/Dsu-Extended](https://github.com/kerneldroid/Dsu-Extended), published as **Dsu-snap** and maintained by [@CodeVortax](https://github.com/CodeVortax). Fork builds are released from this repository and must be verified against `CodeVortax/Dsu-snap`, not upstream:
+
+```sh
+gh attestation verify ./app-release.apk \
+  --repo CodeVortax/Dsu-snap \
+  --signer-workflow CodeVortax/Dsu-snap/.github/workflows/release.yml
+```
+
+The fork does **not** share the upstream signing key, so the certificate digest below does not apply to fork builds.
+
+## Upstream (Dsu Extended)
+
+All official Dsu Extended releases are built, tested, signed, and attested in GitHub Actions CI ([`.github/workflows/release.yml`](../.github/workflows/release.yml)). Open the [upstream GitHub Releases page](https://github.com/kerneldroid/Dsu-Extended/releases) to download upstream release files. Upstream is maintained by [@kerneldroid](https://github.com/kerneldroid) and started as a fork of DSU-Sideloader by [@senodroid](https://github.com/senodroid).
 
 | File | What it verifies |
 | --- | --- |
