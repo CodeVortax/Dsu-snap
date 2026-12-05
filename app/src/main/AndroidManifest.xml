@@ -61,12 +61,12 @@
         </provider>
 
         <service
-            android:name="com.dsu.extended.service.PrivilegedSystemService"
+            android:name="com.dsu.snap.service.PrivilegedSystemService"
             android:enabled="true"
             android:exported="false" />
 
         <service
-            android:name="com.dsu.extended.service.DsuInstallService"
+            android:name="com.dsu.snap.service.DsuInstallService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="dataSync" />

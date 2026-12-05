@@ -10,7 +10,7 @@ plugins {
     id("org.jmailen.kotlinter") version "5.7.0" apply false
 }
 
-val packageName = extra.set("packageName", "com.dsu.extended")
+val packageName = extra.set("packageName", "com.dsu.snap")
 
 tasks.register<Delete>("clean") {
     delete(layout.buildDirectory)

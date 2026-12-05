@@ -5,7 +5,7 @@ plugins {
 }
 
 extensions.configure<LibraryExtension>("android") {
-    namespace = "com.dsu.extended"
+    namespace = "com.dsu.snap"
     compileSdk = 37
 
     defaultConfig {

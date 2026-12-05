@@ -26,7 +26,7 @@
 # app's ActionCallback impl (tap -> BroadcastReceiver.newInstance) both die
 # silently while direct add (UnmanagedSessionReceiver) keeps working.
 # Keep the whole Glance runtime and the widget package with members.
--keep class com.dsu.extended.widget.** {
+-keep class com.dsu.snap.widget.** {
   *;
 }
 -keep class androidx.glance.** {
