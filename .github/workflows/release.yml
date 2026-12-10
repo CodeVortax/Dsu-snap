@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: "Release tag (e.g. v1.3.2); defaults to current tag when triggered on a tag"
+        description: "Release tag (e.g. v1.4.0); must match versionName in app/build.gradle.kts"
         required: false
         default: ""
       publish:
@@ -26,11 +26,142 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  # SHA-256 of the Dsu Snap signing certificate (alias "focus", CN=mohamed).
+  # Must match AUTHOR_SIGN_DIGEST in gradle.properties. The source of truth is the
+  # "APK signer digest:" line printed by apksigner for a freshly signed build.
+  EXPECTED_SIGNER_DIGEST: "34857ca5fa3fcadbb551e0221bbbf31926d9d32958742e663d9954d4cc757e73"
+  ANDROID_PLATFORM: "platforms;android-37.0"
+  ANDROID_BUILD_TOOLS: "37.0.0"
+  BUILD_TOOLS_DIR: "37.0.0"
+  APP_ID: "com.dsu.snap"
+
 jobs:
+  validate:
+    name: Validate version and tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      version_code: ${{ steps.version.outputs.version_code }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Full history: the tag and the previous release tag are both inspected.
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Check tag, versionName and versionCode
+        id: version
+        env:
+          INPUT_TAG: ${{ inputs.tag_name }}
+        run: |
+          set -euo pipefail
+
+          version=$(sed -nE 's/^[[:space:]]*this\.versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' \
+            app/build.gradle.kts | head -n1)
+          code=$(sed -nE 's/^[[:space:]]*this\.versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' \
+            app/build.gradle.kts | head -n1)
+
+          if [[ -z "$version" || -z "$code" ]]; then
+            echo "::error::Could not read versionName/versionCode from app/build.gradle.kts."
+            exit 1
+          fi
+
+          tag="${INPUT_TAG:-}"
+          if [[ -z "$tag" && "$GITHUB_REF_TYPE" == "tag" ]]; then
+            tag="$GITHUB_REF_NAME"
+          fi
+          if [[ -z "$tag" ]]; then
+            echo "::error::No tag supplied. Run on a v* tag or pass the tag_name input."
+            exit 1
+          fi
+
+          # The tag is the single source of truth for what gets released, so it must
+          # name exactly the version that is compiled into the APK.
+          if [[ "$tag" != "v$version" ]]; then
+            echo "::error::Tag '$tag' does not match versionName '$version' (expected 'v$version')."
+            echo "Bump this.versionName/this.versionCode in app/build.gradle.kts and retag, or fix the tag."
+            exit 1
+          fi
+
+          {
+            echo "version=$version"
+            echo "version_code=$code"
+            echo "tag=$tag"
+          } >> "$GITHUB_OUTPUT"
+          echo "Releasing $tag (versionName $version, versionCode $code)."
+
+      - name: Check versionCode increases and updater.json is bumped
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+
+          # 1. The in-app updater reads other/updater.json from the default branch.
+          #    If it lags behind this tag, nobody gets offered the new build.
+          python3 - <<'PY'
+          import json, os, sys
+
+          with open("other/updater.json", encoding="utf-8") as fh:
+              data = json.load(fh)
+          problems = []
+          if data.get("versionName") != os.environ["VERSION"]:
+              problems.append(
+                  f"updater.json versionName is {data.get('versionName')!r}, "
+                  f"expected {os.environ['VERSION']!r}"
+              )
+          if data.get("versionCode") != int(os.environ["VERSION_CODE"]):
+              problems.append(
+                  f"updater.json versionCode is {data.get('versionCode')!r}, "
+                  f"expected {int(os.environ['VERSION_CODE'])}"
+              )
+          if not problems:
+              sys.exit(0)
+          for problem in problems:
+              print(f"::error title=other/updater.json::{problem}")
+          print("Bump other/updater.json in the same commit as app/build.gradle.kts.")
+          sys.exit(1)
+          PY
+
+          # 2. Android only installs an APK whose versionCode is higher than the
+          #    installed one, so the new code must beat the previous release tag.
+          prev_tag=$(git tag --list 'v*' --sort=-v:refname | grep -vx -- "$TAG" | head -n1 || true)
+          if [[ -n "$prev_tag" ]]; then
+            prev_code=$(git show "${prev_tag}:app/build.gradle.kts" 2>/dev/null \
+              | sed -nE 's/^[[:space:]]*this\.versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' \
+              | head -n1 || true)
+            if [[ -n "$prev_code" && "$VERSION_CODE" -le "$prev_code" ]]; then
+              echo "::error::versionCode $VERSION_CODE is not greater than $prev_code from $prev_tag."
+              exit 1
+            fi
+            echo "versionCode $VERSION_CODE > $prev_code ($prev_tag)."
+          else
+            echo "No previous release tag; skipping versionCode comparison."
+          fi
+
+      - name: Warn when the tag is not on the default branch
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if ! git merge-base --is-ancestor "$TAG^{commit}" "origin/${{ github.event.repository.default_branch }}"; then
+            echo "::warning title=Tag not on default branch::Tag $TAG is not an ancestor of the default branch. The release will be built from the tagged commit only."
+          fi
+
   build:
     name: Build signed release APK
+    needs: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    env:
+      VERSION: ${{ needs.validate.outputs.version }}
+      VERSION_CODE: ${{ needs.validate.outputs.version_code }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -45,11 +176,12 @@ jobs:
 
       - name: Install Android SDK components
         run: |
-          if [[ ! -f "$ANDROID_HOME/platforms/android-37.0/android.jar" || ! -x "$ANDROID_HOME/build-tools/37.0.0/apksigner" ]]; then
+          set -euo pipefail
+          if [[ ! -f "$ANDROID_HOME/platforms/android-37.0/android.jar" || ! -x "$ANDROID_HOME/build-tools/$BUILD_TOOLS_DIR/apksigner" ]]; then
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=3 \
-              "platforms;android-37.0" \
-              "build-tools;37.0.0"
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+              "$ANDROID_PLATFORM" \
+              "build-tools;$ANDROID_BUILD_TOOLS"
           fi
 
       - name: Set up Gradle
@@ -58,9 +190,8 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Update bundled Google Sans fonts
-        run: ./scripts/update-fonts.sh
-
+      # No scripts/update-fonts.sh here: the fonts are committed, and a release must
+      # build exactly the tagged source instead of downloading whatever is current.
       - name: Run JVM unit tests
         env:
           JAVA_TOOL_OPTIONS: "--enable-native-access=ALL-UNNAMED"
@@ -86,23 +217,79 @@ jobs:
           export SIGNING_KEYSTORE_FILE=".sign/release.jks"
           ./gradlew --no-daemon :app:assembleRelease --stacktrace
 
-      - name: Stage signed APK
+          if [[ ! -f app/build/outputs/apk/release/app-release.apk ]]; then
+            echo "::error::Release APK was not signed (app-release.apk missing)."
+            exit 1
+          fi
+
+      - name: Verify release signature
+        run: |
+          set -euo pipefail
+          certs=$("$ANDROID_HOME/build-tools/$BUILD_TOOLS_DIR/apksigner" verify --print-certs \
+            app/build/outputs/apk/release/app-release.apk)
+          printf '%s\n' "$certs"
+          fingerprint=$(printf '%s\n' "$certs" \
+            | awk -F': *' '/certificate SHA-256 digest/ {print tolower($NF)}' \
+            | tr -d ': ' | sort -u)
+          echo "APK signer digest: ${fingerprint:-<none>}"
+          if [[ "$fingerprint" != "$EXPECTED_SIGNER_DIGEST" ]]; then
+            echo "::error::APK signer does not match the Dsu Snap release certificate."
+            exit 1
+          fi
+
+      - name: Verify APK identity and version
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/release/app-release.apk
+          badging=$("$ANDROID_HOME/build-tools/$BUILD_TOOLS_DIR/aapt2" dump badging "$apk" | head -n1)
+          echo "$badging"
+
+          apk_id=$(sed -nE "s/.* package: name='([^']+)'.*/\1/p" <<< "$badging")
+          apk_version_name=$(sed -nE "s/.* versionName='([^']+)'.*/\1/p" <<< "$badging")
+          apk_version_code=$(sed -nE "s/.* versionCode='([^']+)'.*/\1/p" <<< "$badging")
+
+          failures=0
+          if [[ "$apk_id" != "$APP_ID" ]]; then
+            echo "::error::APK package is '$apk_id', expected '$APP_ID'."
+            failures=1
+          fi
+          if [[ "$apk_version_name" != "$VERSION" ]]; then
+            echo "::error::APK versionName is '$apk_version_name', expected '$VERSION'."
+            failures=1
+          fi
+          if [[ "$apk_version_code" != "$VERSION_CODE" ]]; then
+            echo "::error::APK versionCode is '$apk_version_code', expected '$VERSION_CODE'."
+            failures=1
+          fi
+          exit "$failures"
+
+      - name: Stage signed APK and checksums
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk dist/app-release.apk
+          src=app/build/outputs/apk/release/app-release.apk
+          # Versioned name for humans; the stable alias keeps the in-app updater URL
+          # (other/updater.json -> releases/latest/download/app-release.apk) working.
+          cp "$src" "dist/Dsu-Snap-v${VERSION}.apk"
+          cp "$src" "dist/app-release.apk"
+          (cd dist && sha256sum -- "Dsu-Snap-v${VERSION}.apk" app-release.apk > SHA256SUMS)
+          cat dist/SHA256SUMS
 
       - name: Upload signed APK
         uses: actions/upload-artifact@v7
         with:
           name: dsu-snap-signed-apk
-          path: dist/app-release.apk
+          path: |
+            dist/Dsu-Snap-v${{ needs.validate.outputs.version }}.apk
+            dist/app-release.apk
+            dist/SHA256SUMS
           if-no-files-found: error
           overwrite: true
+          retention-days: 30
 
   attest:
-    name: Generate provenance & checksums
-    needs: build
+    name: Generate provenance
+    needs: [validate, build]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -120,31 +307,34 @@ jobs:
         id: provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
-          subject-path: dist/app-release.apk
+          subject-path: dist/*.apk
 
-      - name: Stage provenance bundle and SHA256SUMS
-        working-directory: dist
+      - name: Stage provenance bundle
         env:
           BUNDLE_PATH: ${{ steps.provenance.outputs.bundle-path }}
+          VERSION: ${{ needs.validate.outputs.version }}
         run: |
           set -euo pipefail
-          cp -- "$BUNDLE_PATH" dsu-snap-provenance.sigstore.json
-          sha256sum -- app-release.apk > SHA256SUMS
+          cp -- "$BUNDLE_PATH" dist/dsu-snap-provenance.sigstore.json
+          (cd dist && sha256sum -- "Dsu-Snap-v${VERSION}.apk" app-release.apk > SHA256SUMS)
+          cat dist/SHA256SUMS
 
       - name: Upload release bundle
         uses: actions/upload-artifact@v7
         with:
           name: dsu-snap-release
           path: |
+            dist/Dsu-Snap-v${{ needs.validate.outputs.version }}.apk
             dist/app-release.apk
             dist/dsu-snap-provenance.sigstore.json
             dist/SHA256SUMS
           if-no-files-found: error
           overwrite: true
+          retention-days: 30
 
   publish:
     name: Publish GitHub release
-    needs: attest
+    needs: [validate, attest]
     if: >-
       (github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v')) ||
       (github.event_name == 'workflow_dispatch' && inputs.publish)
@@ -152,40 +342,126 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+    env:
+      VERSION: ${{ needs.validate.outputs.version }}
+      VERSION_CODE: ${{ needs.validate.outputs.version_code }}
+      TAG: ${{ needs.validate.outputs.tag }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
       - name: Download release bundle
         uses: actions/download-artifact@v8
         with:
           name: dsu-snap-release
           path: dist
 
+      - name: Verify release bundle
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          ls -l
+          sha256sum --check --strict SHA256SUMS
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "::error::Tag $TAG does not exist on the remote. Push the tag first."
+            exit 1
+          fi
+
+      - name: Compose release notes
+        run: |
+          set -euo pipefail
+
+          prev_tag=$(git tag --list 'v*' --sort=-v:refname | grep -vx -- "$TAG" | head -n1 || true)
+          # The tag may not exist locally yet (workflow_dispatch on an existing tag).
+          if [[ -n "$prev_tag" ]]; then
+            range="${prev_tag}..${TAG}"
+          elif git rev-parse --verify --quiet "refs/tags/${TAG}^{commit}" >/dev/null; then
+            range="${TAG}"
+          else
+            range="HEAD"
+          fi
+          echo "Collecting commit subjects from $range (previous tag: ${prev_tag:-none})."
+
+          # Reads a whole pipeline result, strips the conventional-commit prefix, and
+          # renders it as a bounded markdown list (empty when nothing matches).
+          as_list() {
+            local limit=25
+            local shown
+            shown=$(sed -E 's/^[a-zA-Z]+(\([^)]*\))?!?:[[:space:]]*//' \
+              | sed 's/^[[:space:]]*//' \
+              | sed '/^$/d' \
+              | head -n "$limit")
+            printf '%s\n' "$shown" | sed '/^$/d; s/^/- /'
+          }
+
+          subjects=$(git log --no-merges --pretty=%s "$range" 2>/dev/null | sed '/^$/d' || true)
+          features=$(printf '%s\n' "$subjects" \
+            | grep -E '^(feat|feature)(\([^)]*\))?!?:' | as_list || true)
+          fixes=$(printf '%s\n' "$subjects" \
+            | grep -E '^(fix|bugfix|hotfix)(\([^)]*\))?!?:' | as_list || true)
+          others=$(printf '%s\n' "$subjects" \
+            | grep -Ev '^(feat|feature|fix|bugfix|hotfix)(\([^)]*\))?!?:' | as_list || true)
+
+          {
+            printf 'Dsu Snap **%s** — versionCode `%s`\n\n' "$VERSION" "$VERSION_CODE"
+            printf '| | |\n| --- | --- |\n| APK | `Dsu-Snap-v%s.apk` |\n| Package | `com.dsu.snap` |\n| Min Android | API 29 |\n\n' "$VERSION"
+            if [[ -n "$features" ]]; then
+              printf '### New features\n\n%s\n\n' "$features"
+            fi
+            if [[ -n "$fixes" ]]; then
+              printf '### Fixes\n\n%s\n\n' "$fixes"
+            fi
+            if [[ -n "$others" ]]; then
+              printf '### Other changes\n\n%s\n\n' "$others"
+            fi
+            printf '### Verify the download\n\n'
+            printf '```sh\nsha256sum --check SHA256SUMS\n'
+            printf 'gh attestation verify ./Dsu-Snap-v%s.apk \\\n' "$VERSION"
+            printf '  --repo %s \\\n' "$GITHUB_REPOSITORY"
+            printf '  --signer-workflow %s/.github/workflows/release.yml\n```\n\n' "$GITHUB_REPOSITORY"
+            printf '`app-release.apk` is the same build under the stable name the in-app updater downloads.\n'
+            if [[ -n "$prev_tag" ]]; then
+              printf '\n**Full changelog**: https://github.com/%s/compare/%s...%s\n' \
+                "$GITHUB_REPOSITORY" "$prev_tag" "$TAG"
+            fi
+          } > "$RUNNER_TEMP/release-notes.md"
+
+          echo "----- release notes -----"
+          cat "$RUNNER_TEMP/release-notes.md"
+
       - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          INPUT_TAG: ${{ inputs.tag_name }}
           KEEP_DRAFT: ${{ github.event_name == 'workflow_dispatch' && inputs.draft }}
+          NOTES_FILE: ${{ runner.temp }}/release-notes.md
         run: |
           set -euo pipefail
-          tag="${INPUT_TAG:-$GITHUB_REF_NAME}"
-          if [[ -z "$tag" || "$tag" != v* ]]; then
-            echo "::error::Release tag must start with 'v' (got '$tag')."
-            exit 1
-          fi
-          assets=(dist/app-release.apk dist/dsu-snap-provenance.sigstore.json dist/SHA256SUMS)
-          (cd dist && sha256sum --check --strict SHA256SUMS)
+          assets=("dist/Dsu-Snap-v${VERSION}.apk" dist/app-release.apk \
+            dist/dsu-snap-provenance.sigstore.json dist/SHA256SUMS)
+          title="Dsu Snap v${VERSION}"
 
-          if is_draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null); then
+          if is_draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null); then
             if [[ "$is_draft" != true ]]; then
-              echo "::error::Release $tag is already published. Use a new tag for new assets."
+              echo "::error::Release $TAG is already published. Use a new tag for new assets."
               exit 1
             fi
+            echo "Updating draft release $TAG."
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "$title" --notes-file "$NOTES_FILE"
           else
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
-              --target "$GITHUB_SHA" \
-              --draft --generate-notes \
-              --title "Dsu Snap ${tag}"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --draft \
+              --title "$title" --notes-file "$NOTES_FILE"
           fi
-          gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+
+          gh release upload "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           if [[ "$KEEP_DRAFT" != "true" ]]; then
-            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+            echo "::notice::Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+          else
+            echo "::notice::Draft release $TAG ready for review."
           fi

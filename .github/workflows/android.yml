@@ -14,11 +14,20 @@ concurrency:
   group: android-ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  ANDROID_PLATFORM: "platforms;android-37.0"
+  ANDROID_BUILD_TOOLS: "37.0.0"
+  BUILD_TOOLS_DIR: "37.0.0"
+  # Same certificate digest release.yml verifies against. Must match
+  # AUTHOR_SIGN_DIGEST in gradle.properties; the source of truth is the
+  # "APK signer digest:" line printed by apksigner for a freshly signed build.
+  EXPECTED_SIGNER_DIGEST: "34857ca5fa3fcadbb551e0221bbbf31926d9d32958742e663d9954d4cc757e73"
+
 jobs:
   build:
     name: Test & Build APKs
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     permissions:
       contents: read
       id-token: write
@@ -40,11 +49,12 @@ jobs:
 
       - name: Install Android SDK components
         run: |
-          if [[ ! -f "$ANDROID_HOME/platforms/android-37.0/android.jar" || ! -x "$ANDROID_HOME/build-tools/37.0.0/apksigner" ]]; then
+          set -euo pipefail
+          if [[ ! -f "$ANDROID_HOME/platforms/android-37.0/android.jar" || ! -x "$ANDROID_HOME/build-tools/$BUILD_TOOLS_DIR/apksigner" ]]; then
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=3 \
-              "platforms;android-37.0" \
-              "build-tools;37.0.0"
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+              "$ANDROID_PLATFORM" \
+              "build-tools;$ANDROID_BUILD_TOOLS"
           fi
 
       - name: Set up Gradle
@@ -53,7 +63,10 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Update bundled Google Sans fonts
+      # The fonts are committed; refreshing them is a maintenance task, so a network
+      # or Google Fonts hiccup must not fail CI.
+      - name: Refresh bundled Google Sans fonts (best effort)
+        continue-on-error: true
         run: ./scripts/update-fonts.sh
 
       - name: Run JVM unit tests
@@ -85,6 +98,22 @@ jobs:
             unset SIGNING_KEYSTORE_FILE SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD
           fi
           ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Verify release signature
+        if: env.HAS_KEYSTORE == 'true'
+        run: |
+          set -euo pipefail
+          certs=$("$ANDROID_HOME/build-tools/$BUILD_TOOLS_DIR/apksigner" verify --print-certs \
+            app/build/outputs/apk/release/app-release.apk)
+          printf '%s\n' "$certs"
+          fingerprint=$(printf '%s\n' "$certs" \
+            | awk -F': *' '/certificate SHA-256 digest/ {print tolower($NF)}' \
+            | tr -d ': ' | sort -u)
+          echo "APK signer digest: ${fingerprint:-<none>}"
+          if [[ "$fingerprint" != "$EXPECTED_SIGNER_DIGEST" ]]; then
+            echo "::error::APK signer does not match the Dsu Snap release certificate."
+            exit 1
+          fi
 
       - name: Stage release APK and checksums
         run: |

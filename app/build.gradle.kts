@@ -23,8 +23,8 @@ extensions.configure<ApplicationExtension>("android") {
 
     defaultConfig {
         applicationId = packageName
-        this.versionCode = 27
-        this.versionName = "1.3.2"
+        this.versionCode = 28
+        this.versionName = "1.4.0"
         val updateCheckUrl =
             (project.findProperty("UPDATE_CHECK_URL") as? String)
                 ?: "https://raw.githubusercontent.com/CodeVortax/Dsu-snap/master/other/updater.json"
