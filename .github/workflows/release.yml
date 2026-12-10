@@ -244,9 +244,14 @@ jobs:
           badging=$("$ANDROID_HOME/build-tools/$BUILD_TOOLS_DIR/aapt2" dump badging "$apk" | head -n1)
           echo "$badging"
 
-          apk_id=$(sed -nE "s/.* package: name='([^']+)'.*/\1/p" <<< "$badging")
+          apk_id=$(sed -nE "s/.*package: name='([^']+)'.*/\1/p" <<< "$badging")
           apk_version_name=$(sed -nE "s/.* versionName='([^']+)'.*/\1/p" <<< "$badging")
           apk_version_code=$(sed -nE "s/.* versionCode='([^']+)'.*/\1/p" <<< "$badging")
+
+          if [[ -z "$apk_id" || -z "$apk_version_name" || -z "$apk_version_code" ]]; then
+            echo "::error::Could not parse aapt2 badging output: $badging"
+            exit 1
+          fi
 
           failures=0
           if [[ "$apk_id" != "$APP_ID" ]]; then
